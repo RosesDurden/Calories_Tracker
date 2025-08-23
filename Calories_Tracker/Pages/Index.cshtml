@@ -1,10 +1,436 @@
 ﻿@page
+@using Calories_Tracker.Models
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Suivi des Macronutriments";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="display-4 text-center mb-4">Suivi des Macronutriments</h1>
+            <p class="text-center text-muted">Du @DateTime.Today.ToString("dd/MM/yyyy") à minuit à 23h59</p>
+            
+            @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @Model.SuccessMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @Model.ErrorMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            
+            <!-- 1. Macronutriments en colonne -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">📊 Macronutriments du jour</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <!-- Glucides -->
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h5 class="text-primary">🍞 Glucides</h5>
+                                        <h2 class="text-@Model.MacroSummary.CarbohydratesStatus mb-2">
+                                            @Model.MacroSummary.TotalCarbohydrates.ToString("F1") g
+                                        </h2>
+                                        <div class="progress mb-2" style="height: 15px;">
+                                            <div class="progress-bar bg-@Model.MacroSummary.CarbohydratesStatus" 
+                                                 role="progressbar" 
+                                                 style="width: @(Model.MacroSummary.CarbohydratesPercentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%"
+                                                 aria-valuenow="@Model.MacroSummary.CarbohydratesPercentage.ToString("F1")" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">@Model.MacroSummary.CarbohydratesPercentage.ToString("F1")% / Limite : @Calories_Tracker.Models.MacronutrientSummary.CarbohydratesLimit g</small>
+                                    </div>
+                                </div>
+
+                                <!-- Lipides -->
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h5 class="text-warning">🥑 Lipides</h5>
+                                        <h2 class="text-@Model.MacroSummary.LipidsStatus mb-2">
+                                            @Model.MacroSummary.TotalLipids.ToString("F1") g
+                                        </h2>
+                                        <div class="progress mb-2" style="height: 15px;">
+                                            <div class="progress-bar bg-@Model.MacroSummary.LipidsStatus" 
+                                                 role="progressbar" 
+                                                 style="width: @(Model.MacroSummary.LipidsPercentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%"
+                                                 aria-valuenow="@Model.MacroSummary.LipidsPercentage.ToString("F1")" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">@Model.MacroSummary.LipidsPercentage.ToString("F1")% / Limite : @Calories_Tracker.Models.MacronutrientSummary.LipidsLimit g</small>
+                                    </div>
+                                </div>
+
+                                <!-- Protéines -->
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-3 h-100">
+                                        <h5 class="text-success">🥩 Protéines</h5>
+                                        <h2 class="text-@Model.MacroSummary.ProteinsStatus mb-2">
+                                            @Model.MacroSummary.TotalProteins.ToString("F1") g
+                                        </h2>
+                                        <div class="progress mb-2" style="height: 15px;">
+                                            <div class="progress-bar bg-@Model.MacroSummary.ProteinsStatus" 
+                                                 role="progressbar" 
+                                                 style="width: @(Model.MacroSummary.ProteinsPercentage.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%"
+                                                 aria-valuenow="@Model.MacroSummary.ProteinsPercentage.ToString("F1")" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">@Model.MacroSummary.ProteinsPercentage.ToString("F1")% / Limite : @Calories_Tracker.Models.MacronutrientSummary.ProteinsLimit g</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Total calorique -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card bg-dark text-white">
+                        <div class="card-body text-center">
+                            <h4 class="mb-2">🔥 Total Calorique</h4>
+                            <h1 class="display-4 mb-2">
+                                @{
+                                    var totalCalories = (Model.MacroSummary.TotalCarbohydrates * 4) + (Model.MacroSummary.TotalLipids * 9) + (Model.MacroSummary.TotalProteins * 4);
+                                }
+                                @totalCalories.ToString("F0") kcal
+                            </h1>
+                            <p class="mb-0 text-light">
+                                Glucides: @((Model.MacroSummary.TotalCarbohydrates * 4).ToString("F0")) kcal | 
+                                Lipides: @((Model.MacroSummary.TotalLipids * 9).ToString("F0")) kcal | 
+                                Protéines: @((Model.MacroSummary.TotalProteins * 4).ToString("F0")) kcal
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Scanner code-barres -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">📱 Scanner code-barres</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info" role="alert">
+                                <strong>📱 Pour utiliser la caméra sur mobile :</strong><br>
+                                Utilisez <strong>https://192.168.1.50:7051</strong> (connexion sécurisée requise)
+                            </div>
+                            
+                            <!-- Formulaire de recherche par code-barres -->
+                            <form method="post" asp-page-handler="SearchBarcode">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label asp-for="SelectedMealType" class="form-label">Type de repas</label>
+                                        <select asp-for="SelectedMealType" class="form-select">
+                                            @foreach (MealType mealType in Enum.GetValues<MealType>())
+                                            {
+                                                <option value="@((int)mealType)">@mealType.GetDisplayName()</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="BarcodeValue" class="form-label">Code-barres</label>
+                                        <div class="input-group">
+                                            <input asp-for="BarcodeValue" class="form-control" placeholder="Scannez ou saisissez le code" />
+                                            <button type="button" class="btn btn-outline-secondary" id="startScanBtn" title="Scanner avec la caméra">
+                                                <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                                    <path d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1v6zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2z"/>
+                                                    <path d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zm0 1a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 6.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 mb-3 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-info w-100">🔍 Rechercher</button>
+                                    </div>
+                                </div>
+                            </form>
+                            
+                            @if (Model.ScannedProduct != null)
+                            {
+                                <!-- Détails du produit trouvé -->
+                                <div class="card mt-3 border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0">✅ Produit trouvé</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">@Model.ScannedProduct.Name</h5>
+                                        <p class="card-text">
+                                            <strong>Catégorie :</strong> @Model.ScannedProduct.Category<br>
+                                            <strong>Valeurs nutritionnelles pour 100g :</strong>
+                                        </p>
+                                        <div class="row text-center mb-3">
+                                            <div class="col-3">
+                                                <span class="badge bg-primary fs-6">@Model.ScannedProduct.CarbohydratesPer100g.ToString("F1")g</span><br>
+                                                <small>Glucides</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-warning fs-6">@Model.ScannedProduct.LipidsPer100g.ToString("F1")g</span><br>
+                                                <small>Lipides</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-success fs-6">@Model.ScannedProduct.ProteinsPer100g.ToString("F1")g</span><br>
+                                                <small>Protéines</small>
+                                            </div>
+                                            <div class="col-3">
+                                                <span class="badge bg-danger fs-6">@Model.ScannedProduct.CaloriesPer100g.ToString("F0")</span><br>
+                                                <small>Calories</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Formulaire d'ajout -->
+                                        <form method="post" asp-page-handler="AddBarcodeEntry">
+                                            <input type="hidden" asp-for="BarcodeValue" />
+                                            <input type="hidden" asp-for="SelectedMealType" />
+                                            <div class="row">
+                                                <div class="col-md-8 mb-3">
+                                                    <label asp-for="BarcodeQuantity" class="form-label">Quantité consommée (g)</label>
+                                                    <input asp-for="BarcodeQuantity" class="form-control" type="number" step="0.1" placeholder="Ex: 50" />
+                                                </div>
+                                                <div class="col-md-4 mb-3 d-flex align-items-end">
+                                                    <button type="submit" class="btn btn-success w-100">✅ Ajouter au suivi</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Répartition par repas -->
+            @if (Model.TodayEntries.Any())
+            {
+                <!-- Grouper par type de repas -->
+                @foreach (var mealGroup in Model.TodayEntries.GroupBy(e => e.MealType).OrderBy(g => (int)g.Key))
+                {
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h5 class="mb-0">
+                                        @switch (mealGroup.Key)
+                                        {
+                                            case MealType.PetitDejeuner:
+                                                <span>🌅 @mealGroup.Key.GetDisplayName()</span>
+                                                break;
+                                            case MealType.Dejeuner:
+                                                <span>🌞 @mealGroup.Key.GetDisplayName()</span>
+                                                break;
+                                            case MealType.Diner:
+                                                <span>🌙 @mealGroup.Key.GetDisplayName()</span>
+                                                break;
+                                            case MealType.CollationMatin:
+                                            case MealType.CollationApresMidi:
+                                            case MealType.CollationApresSport:
+                                            case MealType.CollationSoir:
+                                                <span>🍪 @mealGroup.Key.GetDisplayName()</span>
+                                                break;
+                                            default:
+                                                <span>@mealGroup.Key.GetDisplayName()</span>
+                                                break;
+                                        }
+                                    </h5>
+                                </div>
+                                <div class="col-auto">
+                                    @{
+                                        var mealCarbs = mealGroup.Sum(e => e.CarbohydratesAmount);
+                                        var mealLipids = mealGroup.Sum(e => e.LipidsAmount);
+                                        var mealProteins = mealGroup.Sum(e => e.ProteinsAmount);
+                                        var mealCalories = (mealCarbs * 4) + (mealLipids * 9) + (mealProteins * 4);
+                                    }
+                                    <span class="badge bg-dark fs-6">@mealCalories.ToString("F0") kcal</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Résumé des macros pour ce repas -->
+                            <div class="row text-center mb-3">
+                                <div class="col-3">
+                                    <div class="border rounded p-2">
+                                        <h6 class="text-primary mb-1">🍞 Glucides</h6>
+                                        <strong>@mealCarbs.ToString("F1") g</strong><br>
+                                        <small class="text-muted">@((mealCarbs * 4).ToString("F0")) kcal</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border rounded p-2">
+                                        <h6 class="text-warning mb-1">🥑 Lipides</h6>
+                                        <strong>@mealLipids.ToString("F1") g</strong><br>
+                                        <small class="text-muted">@((mealLipids * 9).ToString("F0")) kcal</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border rounded p-2">
+                                        <h6 class="text-success mb-1">🥩 Protéines</h6>
+                                        <strong>@mealProteins.ToString("F1") g</strong><br>
+                                        <small class="text-muted">@((mealProteins * 4).ToString("F0")) kcal</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border rounded p-2 bg-dark text-white">
+                                        <h6 class="mb-1">🔥 Total</h6>
+                                        <strong>@mealCalories.ToString("F0") kcal</strong><br>
+                                        <small>@mealGroup.Count() aliment(s)</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Détail des aliments -->
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Heure</th>
+                                            <th>Aliment</th>
+                                            <th>Quantité (g)</th>
+                                            <th class="text-center">Glucides (g)</th>
+                                            <th class="text-center">Lipides (g)</th>
+                                            <th class="text-center">Protéines (g)</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var entry in mealGroup.OrderBy(e => e.ConsumedAt))
+                                        {
+                                            <tr>
+                                                <td>@entry.ConsumedAt.ToString("HH:mm")</td>
+                                                <td>@entry.DisplayName</td>
+                                                <td>@entry.Quantity.ToString("F0")</td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-primary">@entry.CarbohydratesAmount.ToString("F1")</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-warning">@entry.LipidsAmount.ToString("F1")</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-success">@entry.ProteinsAmount.ToString("F1")</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <form method="post" asp-page-handler="DeleteEntry" style="display: inline;">
+                                                        <input type="hidden" name="entryId" value="@entry.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette entrée ?')"
+                                                                title="Supprimer cette entrée">
+                                                            🗑️
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <h5>📝 Aucun aliment consommé aujourd'hui</h5>
+                    <p>Commencez à enregistrer vos repas pour suivre vos macronutriments !</p>
+                </div>
+            }
+
+            <!-- 5. Saisie manuelle -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">✏️ Saisie manuelle</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" asp-page-handler="AddManualEntry">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="NewManualEntry.MealType" class="form-label">Type de repas</label>
+                                        <select asp-for="NewManualEntry.MealType" class="form-select">
+                                            @foreach (MealType mealType in Enum.GetValues<MealType>())
+                                            {
+                                                <option value="@((int)mealType)">@mealType.GetDisplayName()</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="NewManualEntry.FoodName" class="form-label">Nom de l'aliment</label>
+                                        <input asp-for="NewManualEntry.FoodName" class="form-control" placeholder="Ex: Salade de quinoa" />
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3 mb-3">
+                                        <label asp-for="NewManualEntry.Quantity" class="form-label">Quantité (g)</label>
+                                        <input asp-for="NewManualEntry.Quantity" class="form-control" type="number" step="0.1" />
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label asp-for="NewManualEntry.Carbohydrates" class="form-label">🍞 Glucides (g)</label>
+                                        <input asp-for="NewManualEntry.Carbohydrates" class="form-control" type="number" step="0.1" />
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label asp-for="NewManualEntry.Lipids" class="form-label">🥑 Lipides (g)</label>
+                                        <input asp-for="NewManualEntry.Lipids" class="form-control" type="number" step="0.1" />
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label asp-for="NewManualEntry.Proteins" class="form-label">🥩 Protéines (g)</label>
+                                        <input asp-for="NewManualEntry.Proteins" class="form-control" type="number" step="0.1" />
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">✅ Ajouter au suivi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Modal Scanner de codes-barres -->
+<div class="modal fade" id="scannerModal" tabindex="-1" aria-labelledby="scannerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="scannerModalLabel">Scanner un code-barres</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="scanner-error" class="alert alert-danger" style="display: none;"></div>
+                <div id="scanner-result"></div>
+                <div id="scanner-video" style="max-width: 100%; height: 400px; border: 1px solid #ddd; border-radius: 5px; background: #000;"></div>
+                <p class="mt-2 text-muted">Positionnez le code-barres dans le cadre pour le scanner</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+    <script src="~/js/barcode-scanner.js" asp-append-version="true"></script>
+}
